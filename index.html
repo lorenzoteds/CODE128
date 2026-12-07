@@ -127,16 +127,21 @@
     display:none;
     max-width:520px;
     margin:0 auto;
-    padding:0 20px 16px;
+    padding:12px 20px 4px;
     text-align:center;
   }
   .raw-data-box.show{ display:block; }
   .raw-data-content{
     font-family:var(--mono);
-    font-size:14px;
+    font-size:13px;
     color:var(--stripe);
-    line-height:1.6;
+    line-height:1.5;
     word-break:break-word;
+    background:rgba(242,185,12,0.08);
+    border:1px solid rgba(242,185,12,0.22);
+    border-radius:10px;
+    padding:10px 12px;
+    display:block;
   }
 
   .input-row{
@@ -167,76 +172,74 @@
     font-size:14px;
   }
 
-  .action-row{
-    display:flex;
-    align-items:flex-start;
-    justify-content:center;
-    gap:30px;
-    margin-top:26px;
+  /* Nuovi pulsanti grandi squadrati ergonomici */
+  .action-grid{
+    display:grid;
+    grid-template-columns:1.35fr 1fr;
+    gap:12px;
+    margin-top:18px;
   }
-  .mic-zone{
+  .pad-btn{
+    height:92px;
+    border-radius:18px;
+    border:none;
     display:flex;
     flex-direction:column;
     align-items:center;
-    gap:12px;
-  }
-  #micBtn{
-    width:96px;
-    height:96px;
-    border-radius:50%;
-    background:var(--stripe);
-    border:none;
-    display:flex;
-    align-items:center;
     justify-content:center;
-    box-shadow:0 0 0 0 rgba(242,185,12,0.5);
-    transition:transform .12s ease, box-shadow .3s ease;
+    gap:6px;
+    padding:10px 12px;
+    cursor:pointer;
+    user-select:none;
+    touch-action:manipulation;
+    transition:transform .1s ease, box-shadow .25s ease, background .2s ease;
   }
-  #micBtn svg{ width:38px; height:38px; }
-  #micBtn:active{ transform:scale(0.94); }
+  .pad-btn:active{ transform:scale(0.96); }
+
+  #micBtn{
+    background:var(--stripe);
+    color:#0d0f10;
+    box-shadow:0 4px 14px rgba(242,185,12,0.2);
+  }
+  #micBtn svg{ width:30px; height:30px; }
   #micBtn.listening{
     background:var(--err);
+    color:#fff;
     animation:ripple 1.4s infinite;
   }
+  #micBtn.listening svg{ stroke:#fff; }
   @keyframes ripple{
-    0%{ box-shadow:0 0 0 0 rgba(255,107,94,0.5); }
-    70%{ box-shadow:0 0 0 22px rgba(255,107,94,0); }
+    0%{ box-shadow:0 0 0 0 rgba(255,107,94,0.55); }
+    70%{ box-shadow:0 0 0 14px rgba(255,107,94,0); }
     100%{ box-shadow:0 0 0 0 rgba(255,107,94,0); }
   }
-  .mic-label{
-    font-family:var(--mono);
-    font-size:12px;
-    color:var(--ink-dim);
-    letter-spacing:0.04em;
-    text-align:center;
-    line-height:1.5;
+  .pad-title{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.01em;
+    line-height:1.1;
   }
-  .scan-warn{
-    opacity:0.6;
+  .pad-sub{
+    font-family:var(--mono);
     font-size:10px;
+    opacity:0.78;
+    line-height:1.2;
+    text-align:center;
   }
 
-  .scan-zone{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:12px;
-    padding-top:12px;
-  }
   #scanBtn{
-    width:64px;
-    height:64px;
-    border-radius:50%;
-    background:#d98a1f;
-    border:none;
-    color:#0d0f10;
-    font-size:24px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition:transform .12s ease;
+    background:var(--panel-2);
+    border:1.5px solid #d98a1f;
+    color:var(--ink);
   }
-  #scanBtn:active{ transform:scale(0.94); }
+  #scanBtn .scan-ico{
+    font-size:26px;
+    line-height:1;
+  }
+  #scanBtn .pad-title{
+    color:#f3a83b;
+  }
 
   .scan-overlay{
     display:none;
@@ -301,7 +304,7 @@
   }
 
   .history{
-    margin-top:30px;
+    margin-top:28px;
   }
   .history h2{
     font-family:var(--mono);
@@ -328,22 +331,57 @@
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:10px;
     padding:12px 14px;
     background:var(--panel);
     border:1px solid #232628;
-    border-radius:10px;
+    border-radius:12px;
     margin-bottom:8px;
+    cursor:pointer;
+  }
+  .hist-item:active{
+    background:var(--panel-2);
+    border-color:#34383b;
+  }
+  .hist-info{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .hist-item .code{
     font-family:var(--mono);
     font-size:14px;
+    font-weight:600;
+    color:var(--ink);
   }
-  .hist-item .code{ color:var(--ink); flex:1; }
-  .hist-item .time{ color:var(--ink-dim); font-size:11px; margin-right:10px; }
+  .hist-item .addr{
+    font-family:var(--sans);
+    font-size:11.5px;
+    color:var(--stripe);
+    opacity:0.88;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .hist-right{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-shrink:0;
+  }
+  .hist-item .time{
+    font-family:var(--mono);
+    color:var(--ink-dim);
+    font-size:10.5px;
+  }
   .hist-item .print-icon{
-    background:none;
-    border:1px solid #2a2d2f;
+    background:var(--panel-2);
+    border:1px solid #2e3235;
     border-radius:8px;
-    padding:5px 8px;
-    font-size:13px;
+    padding:7px 9px;
+    font-size:14px;
     line-height:1;
   }
   .hist-empty{
@@ -360,7 +398,7 @@
     border:1px solid #2a2d2f;
     color:var(--ink);
     border-radius:12px;
-    padding:12px;
+    padding:13px;
     font-family:var(--sans);
     font-weight:600;
     font-size:14px;
@@ -471,7 +509,7 @@
 
   <div class="stage" id="stage">
     <div class="placeholder" id="placeholder">
-      Detta o scrivi il codice.<br>
+      Detta, scansiona o scrivi il codice.<br>
       Genero subito il <b>Code128</b> da mostrare al lettore. Nessun dato lascia il telefono.
     </div>
     <div id="resultBlock" style="display:none; width:100%;">
@@ -480,6 +518,10 @@
       <div class="heard-text" id="heardText"></div>
       <button id="printCurrentBtn" class="print-btn">🖨️ Stampa questo codice</button>
     </div>
+  </div>
+
+  <div id="rawDataBox" class="raw-data-box">
+    <span id="rawDataContent" class="raw-data-content"></span>
   </div>
 
   <div class="status-row" id="statusRow">
@@ -492,23 +534,23 @@
     <button id="genBtn">Genera</button>
   </div>
 
-  <div class="action-row">
-    <div class="mic-zone">
-      <button id="micBtn" aria-label="Detta il codice">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0d0f10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" y1="19" x2="12" y2="23"></line>
-          <line x1="8" y1="23" x2="16" y2="23"></line>
-        </svg>
-      </button>
-      <div class="mic-label" id="micLabel">tieni premuto, oppure tocca per bloccare</div>
-    </div>
+  <div class="action-grid">
+    <button id="micBtn" class="pad-btn" aria-label="Detta il codice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d0f10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+      <span class="pad-title" id="micTitle">Detta</span>
+      <span class="pad-sub" id="micLabel">tieni o tocca</span>
+    </button>
 
-    <div class="scan-zone">
-      <button id="scanBtn" aria-label="Leggi DataMatrix">📷</button>
-      <div class="mic-label">DataMatrix<br><span class="scan-warn">solo Chrome</span></div>
-    </div>
+    <button id="scanBtn" class="pad-btn" aria-label="Leggi DataMatrix">
+      <span class="scan-ico">📷</span>
+      <span class="pad-title">Scansiona</span>
+      <span class="pad-sub">DataMatrix</span>
+    </button>
   </div>
 
   <div class="scan-overlay" id="scanOverlay">
@@ -556,14 +598,10 @@
     &middot; composti: <i>ventisei, sessanta, duecentosessanta</i><br><br>
     <b>Esempio</b> per F260D60237950:<br>
     <i>"effe due sei zero di sessanta due tre sette nove cinque zero"</i><br><br>
-    <b>📷 Leggi DataMatrix</b> &mdash; se sul pacco c'è anche un DataMatrix (oltre al Code128), inquadralo: leggo la parte in chiaro prima del carattere <code>|</code> e genero subito il barcode. Richiede Chrome su Android.
+    <b>📷 Scansiona DataMatrix</b> &mdash; inquadra il DataMatrix sull'etichetta: estraggo il codice e salvo in automatico indirizzo/destinatario nello storico qui sotto. Richiede Chrome su Android.
   </div>
 
 </main>
-
-<div id="rawDataBox" class="raw-data-box">
-  <span id="rawDataContent" class="raw-data-content"></span>
-</div>
 
 <footer>tutto resta sul telefono &middot; nessun server &middot; Lorenzo Tedesco</footer>
 
@@ -678,6 +716,16 @@
     return parole.some(p => chiavi.includes(p));
   }
 
+  // ---------- Utility Escape HTML ----------
+
+  function escapeHtml(str){
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   // ---------- Storico locale (localStorage) ----------
 
   const HIST_KEY = 'barcode_storico_v1';
@@ -686,12 +734,20 @@
     try{ return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); }
     catch(e){ return []; }
   }
-  function saveToHistory(code){
+
+  function saveToHistory(code, meta){
     const hist = getHistory();
-    hist.unshift({ code, ts: Date.now() });
+    // Evita duplicati identici consecutivi in cima, aggiornando eventualmente i metadati
+    if(hist.length > 0 && hist[0].code === code){
+      if(meta) hist[0].meta = meta;
+      hist[0].ts = Date.now();
+    } else {
+      hist.unshift({ code, meta: meta || '', ts: Date.now() });
+    }
     localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 16)));
     renderHistory();
   }
+
   function renderHistory(){
     const hist = getHistory();
     const el = document.getElementById('histList');
@@ -699,22 +755,37 @@
       el.innerHTML = '<div class="hist-empty">Nessun codice ancora generato.</div>';
       return;
     }
-    el.innerHTML = hist.map(h => {
+    el.innerHTML = hist.map((h, idx) => {
       const d = new Date(h.ts);
       const time = d.toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit'}) + ' ' +
                    d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-      return `<div class="hist-item" data-code="${h.code}">
-        <span class="code">${h.code}</span>
-        <span class="time">${time}</span>
-        <button class="print-icon" data-print-code="${h.code}" aria-label="Stampa">🖨️</button>
+      const addrHtml = h.meta ? `<span class="addr">${escapeHtml(h.meta)}</span>` : '';
+      return `<div class="hist-item" data-idx="${idx}">
+        <div class="hist-info">
+          <span class="code">${escapeHtml(h.code)}</span>
+          ${addrHtml}
+        </div>
+        <div class="hist-right">
+          <span class="time">${time}</span>
+          <button class="print-icon" data-print-code="${escapeHtml(h.code)}" aria-label="Stampa">🖨️</button>
+        </div>
       </div>`;
     }).join('');
+
     el.querySelectorAll('.hist-item').forEach(item=>{
       item.addEventListener('click', (e)=>{
         if(e.target.closest('.print-icon')) return;
-        generaBarcode(item.dataset.code, null, true);
+        const entry = hist[Number(item.dataset.idx)];
+        if(!entry) return;
+        generaBarcode(entry.code, null, true, entry.meta || '');
+        if(entry.meta){
+          const rawBox = document.getElementById('rawDataBox');
+          document.getElementById('rawDataContent').textContent = entry.meta;
+          rawBox.classList.add('show');
+        }
       });
     });
+
     el.querySelectorAll('.print-icon').forEach(btn=>{
       btn.addEventListener('click', (e)=>{
         e.stopPropagation();
@@ -722,6 +793,7 @@
       });
     });
   }
+
   document.getElementById('clearHist').addEventListener('click', ()=>{
     localStorage.removeItem(HIST_KEY);
     renderHistory();
@@ -767,7 +839,7 @@
     stampaCodici(codes);
   });
 
-  // ---------- Generazione barcode (con Sanitizzazione Caratteri) ----------
+  // ---------- Generazione barcode ----------
 
   function setStatus(kind, text){
     const dot = document.getElementById('statusDot');
@@ -775,8 +847,7 @@
     document.getElementById('statusText').textContent = text;
   }
 
-  function generaBarcode(code, heardText, skipHistory){
-    // Rimuove qualsiasi carattere non consentito (spazi, simboli, punteggiatura)
+  function generaBarcode(code, heardText, skipHistory, metaInfo){
     code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
 
     if(!code){
@@ -801,7 +872,7 @@
       document.getElementById('codeReadout').textContent = code;
       document.getElementById('heardText').textContent = heardText ? `udito: "${heardText}"` : '';
       document.getElementById('textInput').value = '';
-      if(!skipHistory) saveToHistory(code);
+      if(!skipHistory) saveToHistory(code, metaInfo || '');
       setStatus('ok', 'generato');
     }catch(e){
       setStatus('err', 'caratteri non validi per Code128');
@@ -820,9 +891,10 @@
     if(e.key === 'Enter') document.getElementById('genBtn').click();
   });
 
-  // ---------- Riconoscimento vocale (con Feedback Sonoro & Aptico) ----------
+  // ---------- Riconoscimento vocale ----------
 
   const micBtn = document.getElementById('micBtn');
+  const micTitle = document.getElementById('micTitle');
   const micLabel = document.getElementById('micLabel');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
@@ -831,7 +903,7 @@
   let pressStart = 0;
   let stoppedByPress = false;
   const TAP_THRESHOLD_MS = 280;
-  const IDLE_LABEL = 'tieni premuto, oppure tocca per bloccare';
+  const IDLE_LABEL = 'tieni o tocca';
 
   if(SpeechRecognition){
     recognition = new SpeechRecognition();
@@ -842,7 +914,8 @@
     recognition.onstart = ()=>{
       listening = true;
       micBtn.classList.add('listening');
-      micLabel.textContent = 'in ascolto…';
+      micTitle.textContent = 'Ascolto…';
+      micLabel.textContent = 'parla ora';
       setStatus('busy', 'ascolto in corso');
       feedbackInizioAscolto();
     };
@@ -850,6 +923,7 @@
       listening = false;
       locked = false;
       micBtn.classList.remove('listening');
+      micTitle.textContent = 'Detta';
       micLabel.textContent = IDLE_LABEL;
       setStatus('err', 'errore microfono: ' + e.error);
       feedbackFineAscolto();
@@ -861,6 +935,7 @@
       listening = false;
       locked = false;
       micBtn.classList.remove('listening');
+      micTitle.textContent = 'Detta';
       micLabel.textContent = IDLE_LABEL;
     };
     recognition.onresult = (e)=>{
@@ -872,7 +947,7 @@
 
     function startListening(){
       try{ recognition.start(); }
-      catch(e){ /* già attivo */ }
+      catch(e){}
     }
     function stopListening(){
       try{ recognition.stop(); }catch(e){}
@@ -880,7 +955,7 @@
 
     micBtn.addEventListener('pointerdown', (e)=>{
       e.preventDefault();
-      getAudioContext(); // Sblocca l'audio per Chrome
+      getAudioContext();
       if(listening){
         stopListening();
         stoppedByPress = true;
@@ -897,14 +972,15 @@
       const duration = Date.now() - pressStart;
       if(duration < TAP_THRESHOLD_MS){
         locked = true;
-        micLabel.textContent = 'in ascolto… tocca per fermare';
+        micTitle.textContent = 'Stop';
+        micLabel.textContent = 'tocca per fermare';
       } else {
         stopListening();
       }
     });
 
     document.addEventListener('pointerup', (e)=>{
-      if(listening && !locked && e.target !== micBtn){
+      if(listening && !locked && !micBtn.contains(e.target)){
         const duration = Date.now() - pressStart;
         if(duration >= TAP_THRESHOLD_MS) stopListening();
       }
@@ -912,13 +988,13 @@
 
   } else {
     micBtn.style.opacity = '0.35';
-    micLabel.textContent = 'vocale non supportato';
+    micLabel.textContent = 'non supportato';
     micBtn.addEventListener('click', ()=>{
       setStatus('err', 'usa Chrome per il vocale');
     });
   }
 
-  // ---------- Scanner DataMatrix (fotocamera ottimizzata con Torcia) ----------
+  // ---------- Scanner DataMatrix ----------
 
   const scanBtn = document.getElementById('scanBtn');
   const scanOverlay = document.getElementById('scanOverlay');
@@ -1047,7 +1123,7 @@
             }
           }
         }
-      } catch(e) { /* frame non pronto */ }
+      } catch(e) {}
     }
 
     if(scanAttivo) requestAnimationFrame(cicloScan);
@@ -1056,14 +1132,12 @@
   function gestisciDataMatrix(raw){
     let parte = '';
     const match = raw.match(/\b(F[A-Z0-9]{12})\b/i);
+    const campi = raw.split('|').map(c => c.trim()).filter(Boolean);
 
     if (match) {
-      parte = match[1];
-    } else {
-      const campi = raw.split('|').map(c => c.trim()).filter(Boolean);
-      if (campi.length > 0) {
-        parte = campi[0];
-      }
+      parte = match[1].toUpperCase();
+    } else if (campi.length > 0) {
+      parte = campi[0].toUpperCase();
     }
 
     if(!parte){
@@ -1071,14 +1145,18 @@
       return;
     }
 
-    generaBarcode(parte, `DataMatrix letto: ${raw.slice(0,50)}${raw.length>50?'…':''}`);
+    // Estrae gli altri campi (indirizzo, destinatario, città/CAP) escludendo il codice principale
+    const altriCampi = campi.filter(c => c.toUpperCase() !== parte);
+    const riferimentoIndirizzo = altriCampi.join(' · ');
 
-    const campi = raw.split('|').map(c => c.trim()).filter(Boolean);
-    const rawBox = document.getElementById('rawDataBox');
-    const content = document.getElementById('rawDataContent');
-    const escapedCampi = campi.map(c => c.replace(/</g,'&lt;'));
-    content.innerHTML = escapedCampi.join(' &ndash; ');
-    rawBox.classList.add('show');
+    generaBarcode(parte, '', false, riferimentoIndirizzo);
+
+    if (riferimentoIndirizzo) {
+      const rawBox = document.getElementById('rawDataBox');
+      const content = document.getElementById('rawDataContent');
+      content.innerHTML = altriCampi.map(c => escapeHtml(c)).join(' &ndash; ');
+      rawBox.classList.add('show');
+    }
   }
 
   scanBtn.addEventListener('click', apriScanner);
