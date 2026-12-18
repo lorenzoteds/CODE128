@@ -1145,8 +1145,13 @@
       return;
     }
 
-    // Estrae gli altri campi (indirizzo, destinatario, città/CAP) escludendo il codice principale
-    const altriCampi = campi.filter(c => c.toUpperCase() !== parte);
+    // Esclude il codice principale e anche eventuali codici puramente numerici lunghi (es. 129343717110202)
+    const altriCampi = campi.filter(c => {
+      if (c.toUpperCase() === parte) return false;
+      if (/^\d{10,}$/.test(c)) return false;
+      return true;
+    });
+
     const riferimentoIndirizzo = altriCampi.join(' · ');
 
     generaBarcode(parte, '', false, riferimentoIndirizzo);
