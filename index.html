@@ -1130,36 +1130,23 @@
   }
 
   function gestisciDataMatrix(raw){
-    let parte = '';
-    const match = raw.match(/\b(F[A-Z0-9]{12})\b/i);
     const campi = raw.split('|').map(c => c.trim()).filter(Boolean);
-
-    if (match) {
-      parte = match[1].toUpperCase();
-    } else if (campi.length > 0) {
-      parte = campi[0].toUpperCase();
-    }
+    const match = raw.match(/\b(F[A-Z0-9]{12})\b/i);
+    const parte = match ? match[1].toUpperCase() : (campi[0] || '').toUpperCase();
 
     if(!parte){
       setStatus('err', 'nessun codice riconosciuto');
       return;
     }
 
-    // Esclude il codice principale e anche eventuali codici puramente numerici lunghi (es. 129343717110202)
-    const altriCampi = campi.filter(c => {
-      if (c.toUpperCase() === parte) return false;
-      if (/^\d{10,}$/.test(c)) return false;
-      return true;
-    });
-
+    const altriCampi = campi.filter(c => c.toUpperCase() !== parte && !/^\d{10,}$/.test(c));
     const riferimentoIndirizzo = altriCampi.join(' · ');
 
     generaBarcode(parte, '', false, riferimentoIndirizzo);
 
-    if (riferimentoIndirizzo) {
+    if(riferimentoIndirizzo){
       const rawBox = document.getElementById('rawDataBox');
-      const content = document.getElementById('rawDataContent');
-      content.innerHTML = altriCampi.map(c => escapeHtml(c)).join(' &ndash; ');
+      document.getElementById('rawDataContent').innerHTML = altriCampi.map(c => escapeHtml(c)).join(' &ndash; ');
       rawBox.classList.add('show');
     }
   }
