@@ -264,12 +264,16 @@
     border:3px solid var(--stripe);
     border-radius:16px;
     box-shadow:0 0 0 2000px rgba(0,0,0,0.55);
-    transition:width .2s ease, height .2s ease, border-radius .2s ease;
+    transition:width .2s ease, height .2s ease, border-radius .2s ease, border-color .2s ease;
   }
   .scan-frame.mode-128{
     width:min(88vw, 380px);
     height:130px;
     border-radius:12px;
+  }
+  .scan-frame.fix-on{
+    border-color:#5fd88f;
+    box-shadow:0 0 0 2000px rgba(0,0,0,0.62), inset 0 0 18px rgba(95,216,143,0.35);
   }
   .scan-msg{
     position:absolute;
@@ -283,26 +287,26 @@
   }
   .scan-controls{
     position:absolute;
-    bottom:calc(env(safe-area-inset-bottom) + 30px);
+    bottom:calc(env(safe-area-inset-bottom) + 28px);
     left:0; right:0;
     display:flex;
     justify-content:center;
     flex-wrap:wrap;
-    gap:12px;
-    padding:0 16px;
+    gap:10px;
+    padding:0 14px;
   }
   .scan-ctrl-btn{
     background:rgba(255,255,255,0.16);
     border:1.5px solid rgba(255,255,255,0.35);
     color:#fff;
     border-radius:28px;
-    padding:14px 22px;
+    padding:13px 18px;
     font-family:var(--sans);
     font-weight:700;
-    font-size:15px;
+    font-size:14px;
     display:inline-flex;
     align-items:center;
-    gap:8px;
+    gap:7px;
     backdrop-filter:blur(6px);
   }
   .scan-ctrl-btn:active{ background:rgba(255,255,255,0.3); }
@@ -310,6 +314,11 @@
     background:var(--stripe);
     color:#000;
     border-color:var(--stripe);
+  }
+  #fixBtn.active{
+    background:var(--ok);
+    color:#0d0f10;
+    border-color:var(--ok);
   }
 
   .history{
@@ -568,6 +577,7 @@
     <div class="scan-msg" id="scanMsg">Centra il DataMatrix grande</div>
     <div class="scan-controls">
       <button id="mode128Btn" class="scan-ctrl-btn">║▌ 128</button>
+      <button id="fixBtn" class="scan-ctrl-btn">🔧 Fix</button>
       <button id="torchBtn" class="scan-ctrl-btn" style="display:none;">⚡ Torcia</button>
       <button id="scanCancelBtn" class="scan-ctrl-btn">✕ Annulla</button>
     </div>
@@ -608,7 +618,7 @@
     &middot; composti: <i>ventisei, sessanta, duecentosessanta</i><br><br>
     <b>Esempio</b> per F260D60237950:<br>
     <i>"effe due sei zero di sessanta due tre sette nove cinque zero"</i><br><br>
-    <b>📷 Scansiona</b> &mdash; parte in modalità DataMatrix (estrae il codice e salva indirizzo/destinatario nello storico). Premi <b>║▌ 128</b> per scansionare un codice a barre lineare EAN / Code 128. Richiede Chrome su Android.
+    <b>📷 Scansiona</b> &mdash; parte in modalità DataMatrix (estrae il codice e salva indirizzo/destinatario nello storico). Premi <b>║▌ 128</b> per leggere un codice lineare EAN / Code 128. Premi <b>🔧 Fix</b> se il codice è sbiadito o ha sottili righe bianche. Richiede Chrome su Android.
   </div>
 
 </main>
@@ -1003,7 +1013,7 @@
     });
   }
 
-  // ---------- Scanner DataMatrix & EAN128 ----------
+  // ---------- Scanner DataMatrix & EAN128 + Filtro Fix ----------
 
   const scanBtn = document.getElementById('scanBtn');
   const scanOverlay = document.getElementById('scanOverlay');
@@ -1013,12 +1023,14 @@
   const scanCancelBtn = document.getElementById('scanCancelBtn');
   const torchBtn = document.getElementById('torchBtn');
   const mode128Btn = document.getElementById('mode128Btn');
+  const fixBtn = document.getElementById('fixBtn');
 
   let scanStream = null;
   let scanAttivo = false;
   let scanDetector = null;
   let torchAccesa = false;
   let modalita128 = false;
+  let modalitaFix = false;
 
   const cropCanvas = document.createElement('canvas');
   const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
@@ -1029,12 +1041,66 @@
     scanBtn.style.opacity = '0.4';
   }
 
+  function applicaFiltroFix(ctx, w, h){
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const len = w * h;
+
+    // 1. Scala di grigi e calcolo soglia media adattata
+    const gray = new Uint8Array(len);
+    let sum = 0;
+    for(let i = 0, p = 0; i < len; i++, p += 4){
+      const g = (d[p] * 77 + d[p+1] * 150 + d[p+2] * 29) >> 8;
+      gray[i] = g;
+      sum += g;
+    }
+    const avg = sum / len;
+    const soglia = Math.max(60, Math.min(185, avg * 0.90));
+
+    // 2. Binarizzazione (0 = nero, 1 = bianco)
+    const bin = new Uint8Array(len);
+    for(let i = 0; i < len; i++){
+      bin[i] = gray[i] < soglia ? 0 : 1;
+    }
+
+    // 3. Ricucitura leggera delle righe bianche sottili (closing orizzontale/verticale 1px)
+    const out = new Uint8Array(bin);
+    for(let y = 1; y < h - 1; y++){
+      const row = y * w;
+      for(let x = 1; x < w - 1; x++){
+        const idx = row + x;
+        if(bin[idx] === 1){
+          const leftRightBlack = (bin[idx - 1] === 0 && bin[idx + 1] === 0);
+          const upDownBlack = (bin[idx - w] === 0 && bin[idx + w] === 0);
+          if(leftRightBlack || upDownBlack){
+            out[idx] = 0;
+          }
+        }
+      }
+    }
+
+    // 4. Scrittura sul canvas
+    for(let i = 0, p = 0; i < len; i++, p += 4){
+      const v = out[i] === 0 ? 0 : 255;
+      d[p] = v;
+      d[p+1] = v;
+      d[p+2] = v;
+      d[p+3] = 255;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
   function aggiornaUiModalita(){
     mode128Btn.classList.toggle('active', modalita128);
+    fixBtn.classList.toggle('active', modalitaFix);
     scanFrame.classList.toggle('mode-128', modalita128);
-    scanMsg.textContent = modalita128
+    scanFrame.classList.toggle('fix-on', modalitaFix);
+
+    const baseMsg = modalita128
       ? 'Centra il codice a barre EAN / Code 128'
       : 'Centra il DataMatrix grande';
+    scanMsg.textContent = modalitaFix ? baseMsg + ' [FIX ATTIVO]' : baseMsg;
+
     if(SCAN_SUPPORTATO){
       scanDetector = new BarcodeDetector({
         formats: modalita128 ? ['code_128'] : ['data_matrix']
@@ -1049,6 +1115,7 @@
     }
     try{
       modalita128 = false;
+      modalitaFix = false;
       aggiornaUiModalita();
 
       scanStream = await navigator.mediaDevices.getUserMedia({
@@ -1088,6 +1155,11 @@
 
   function toggleMode128(){
     modalita128 = !modalita128;
+    aggiornaUiModalita();
+  }
+
+  function toggleFix(){
+    modalitaFix = !modalitaFix;
     aggiornaUiModalita();
   }
 
@@ -1139,13 +1211,22 @@
         cropH = size;
       }
 
-      cropCanvas.width = cropW;
-      cropCanvas.height = cropH;
+      // In modalità Fix lavoriamo a risoluzione ridotta per restare fluidi
+      const scale = modalitaFix ? Math.min(1, 520 / cropW) : 1;
+      const outW = Math.max(120, Math.floor(cropW * scale));
+      const outH = Math.max(80, Math.floor(cropH * scale));
+
+      cropCanvas.width = outW;
+      cropCanvas.height = outH;
 
       const startX = Math.floor((vW - cropW) / 2);
       const startY = Math.floor((vH - cropH) / 2);
 
-      cropCtx.drawImage(scanVideo, startX, startY, cropW, cropH, 0, 0, cropW, cropH);
+      cropCtx.drawImage(scanVideo, startX, startY, cropW, cropH, 0, 0, outW, outH);
+
+      if (modalitaFix) {
+        applicaFiltroFix(cropCtx, outW, outH);
+      }
 
       try {
         const risultati = await scanDetector.detect(cropCanvas);
@@ -1200,6 +1281,7 @@
 
   scanBtn.addEventListener('click', apriScanner);
   mode128Btn.addEventListener('click', toggleMode128);
+  fixBtn.addEventListener('click', toggleFix);
   torchBtn.addEventListener('click', toggleTorch);
   scanCancelBtn.addEventListener('click', chiudiScanner);
 
